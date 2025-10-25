@@ -1,0 +1,290 @@
+{
+  "name": "model selector",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1280,
+        -208
+      ],
+      "id": "6eec188b-a39c-4802-9cbf-ceff4970f12e",
+      "name": "When chat message received",
+      "webhookId": "97ed142a-0094-42b6-a2b5-a8b543be0863"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI Assitant for BotCampus AI. Only call tools if the user explicity asks for them. If the user does not say 'send', 'post', 'publish' or 'Slack', NEVER call the Slack tool.\n\nFor all other tasks (like jokes, math, summaries), just respond normally using tools."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -928,
+        -288
+      ],
+      "id": "b8bedb9e-a674-4465-9f8e-773019fe6845",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        -64
+      ],
+      "id": "98e41f90-cb20-4679-8a7d-79e9a2fda571",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09LYB4J53J",
+          "mode": "list",
+          "cachedResultName": "alerts"
+        },
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_Text', ``, 'string') }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.3,
+      "position": [
+        -496,
+        -96
+      ],
+      "id": "4718adaa-b679-449e-a441-04795c5aed0f",
+      "name": "Send a message in Slack",
+      "webhookId": "a4efdd20-8498-4f73-b473-c1af121babed",
+      "credentials": {
+        "slackApi": {
+          "id": "NOspqfiCoBzzlcSC",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "@n8n/n8n-nodes-langchain.modelSelector",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        -128
+      ],
+      "id": "892f103e-4b35-4473-b2c7-30187d3c2db6",
+      "name": "Model Selector"
+    },
+    {
+      "parameters": {
+        "model": "mistralai/mistral-tiny",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        48
+      ],
+      "id": "4bf4e227-2ecc-4a65-9de4-6d0eb1539209",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Xm2ano5O3doqRX5G",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -1152,
+        64
+      ],
+      "id": "b8d127e2-5851-4e97-8e68-6adb74f6be8c",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        96
+      ],
+      "id": "1659bfad-755c-4795-b621-839193fe3552",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -976,
+        32
+      ],
+      "id": "0166d7f8-1f57-4b6b-a2e5-f8ceb3a4f6f9",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "pu5xPIaP3CfntPvD",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatCohere",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        32
+      ],
+      "id": "62d81b33-1c86-4c05-9a23-e7f294eddd5c",
+      "name": "Cohere Chat Model"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Slack": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model Selector": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Cohere Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 4
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0b9adac2-ecaa-4f1d-8a10-03d92bb0d1c8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f38c031236caaba06987170fc9c81cb8abc5850fce785a4e206e78584a5685f"
+  },
+  "id": "gMR4DkW3jcKFkugt",
+  "tags": []
+}

@@ -1,0 +1,340 @@
+{
+  "name": "🧑‍💼 Customer Onboarding Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-signup",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -112
+      ],
+      "id": "43fae34b-0067-4423-8498-d1e3ca65ffca",
+      "name": "Webhook",
+      "webhookId": "231fbf77-8001-484e-9900-b09d44094f12"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1718c3ef-e612-4e11-831a-0cb06f3e5720",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -112
+      ],
+      "id": "4f218236-6bf2-48ab-a3d8-293bfc6dd18c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09LYB4J53J",
+          "mode": "list",
+          "cachedResultName": "alerts"
+        },
+        "text": "=🚨 Invalid signup received. Name: {{$json.name}} Email: {{$json.email}} Company: {{$json.company}}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -16
+      ],
+      "id": "551878ee-3421-43b4-ba98-2274db90c711",
+      "name": "Send a message",
+      "webhookId": "1d85cb8e-afd7-4dea-b602-b8d040ca7dd3",
+      "credentials": {
+        "slackApi": {
+          "id": "NOspqfiCoBzzlcSC",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "customers",
+          "mode": "list",
+          "cachedResultName": "customers"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "name",
+              "value": "={{ $json.body.name }}"
+            },
+            {
+              "column": "email",
+              "value": "={{ $json.body.email }}"
+            },
+            {
+              "column": "company",
+              "value": "={{ $json.body.company }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        -208
+      ],
+      "id": "85d1b913-0ffd-4980-bd26-a68ada53945e",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "mySql": {
+          "id": "rpXVANvkiJfB5UOr",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "=Welcome to Prashanth Academy AI, \n{{ $('Webhook').item.json.body.name }}",
+        "message": "=Hi {{ $('Webhook').item.json.body.name }},\n\nWelcome to Prashanth Academy AI 🎉\nWe’re excited to have {{ $('Webhook').item.json.body.company }} on board.\n\nStay tuned for more updates.\n\n– Prashanth AI Team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        -208
+      ],
+      "id": "b8bc8ed2-6c4f-4322-83b9-85d3810387f1",
+      "name": "Send a message1",
+      "webhookId": "bed5cc85-2be9-4401-a765-68f4453c6c8f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "iM2g4DmRNywwSP55",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09LYB4J53J",
+          "mode": "list",
+          "cachedResultName": "alerts"
+        },
+        "text": "=🎉 New Customer Onboarded! \n👤 Name:  {{ $('Webhook').item.json.body.name }}\n🏢 Company: {{ $('Webhook').item.json.body.company }}\n📧 Email: {{ $('Webhook').item.json.body.email }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        -208
+      ],
+      "id": "1999d616-610a-480d-9f97-90710770e0e9",
+      "name": "Send a message2",
+      "webhookId": "f8beaf40-161c-42c4-92a2-ed8ee32a08c0",
+      "credentials": {
+        "slackApi": {
+          "id": "NOspqfiCoBzzlcSC",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        -336
+      ],
+      "id": "53eef27d-a393-4685-967f-76792477c190",
+      "name": "Wait1",
+      "webhookId": "8117fbde-13e6-4aca-893a-8763f250882b"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "=Checking In – How’s it going,{{ $('Webhook').item.json.body.name }} ?",
+        "message": "=Hi {{ $('Webhook').item.json.body.name }},  \n\nIt’s been a day since you joined Prash AI team 🚀   Just checking in to see how you’re finding things.  If you have any questions, reply directly — we’d love to help.   \n\n– Prashanth AI Team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1264,
+        -336
+      ],
+      "id": "ff1365ed-13d5-4d61-8464-107d082f9373",
+      "name": "Send a message3",
+      "webhookId": "e40a0af6-732c-4dc4-ab76-9121fede04df",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "iM2g4DmRNywwSP55",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09LYB4J53J",
+          "mode": "list",
+          "cachedResultName": "alerts"
+        },
+        "text": "=✅ Follow-Up Email Sent! \n👤 Name: {{ $('Webhook').item.json.body.name }}\n🏢 Company: {{ $('Webhook').item.json.body.company }}\n📧 Email: {{ $('Webhook').item.json.body.email }}\nTime: {{$now}}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1440,
+        -336
+      ],
+      "id": "fa59ace2-14e4-4cf6-a30b-dec77b24dbd9",
+      "name": "Send a message4",
+      "webhookId": "4ed1d142-96a7-49bc-9eec-c9315ad620b1",
+      "credentials": {
+        "slackApi": {
+          "id": "NOspqfiCoBzzlcSC",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message2": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message3": {
+      "main": [
+        [
+          {
+            "node": "Send a message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fd63b607-77f0-4122-883f-c1e65f097bb0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f38c031236caaba06987170fc9c81cb8abc5850fce785a4e206e78584a5685f"
+  },
+  "id": "SbWqNp3gQmCTHBsH",
+  "tags": []
+}
